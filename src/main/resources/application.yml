@@ -1,0 +1,80 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: LangChain4j-Springboot
+  thymeleaf:
+    cache: false
+    prefix: classpath:/templates/
+    suffix: .html
+    mode: HTML
+    encoding: UTF-8
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password:
+      database: 0
+# 日志配置
+logging:
+  level:
+    root: INFO
+    com.openmanus: DEBUG
+    dev.langchain4j: DEBUG
+    org.springframework.web: INFO
+
+# MCP配置
+mcp:
+  # GitHub工具配置
+  github:
+    token: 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
+  
+  # 网页获取工具配置
+  fetch:
+    timeout: 120
+    debug: true
+  
+  # 文件系统工具配置
+  filesystem:
+    # 允许访问的根目录，多个目录用逗号分隔
+    allowed-roots: /Users/melon/melon/filesystem
+    # 是否允许写入操作
+    allow-write: true
+    # 是否允许删除操作
+    allow-delete: false
+
+# 文件上传配置
+file:
+  upload:
+    # 上传目录
+    dir: /Users/melon/melon/filesystem/uploads
+    # 最大文件大小 (10MB)
+    max-size: 10485760
+    # 允许的文件类型
+    allowed-types: pdf,txt,doc,docx
+
+# LangChain4j配置
+langchain4j:
+  chat:
+    enable: ollama
+    # Ollama配置（默认使用）
+    ollama:
+      base-url: http://localhost:11434
+      model-name: qwen2.5:7b
+      temperature: 0.0
+      timeout: 60s
+    # 智普AI配置（保留但不生效）
+    openai:
+      api-key: ${OPENAI_API_KEY:572cceb038d54b5f9c728d9fa5982ac7.3kVRwgJtvujnKLDu}
+      model-name: glm-4
+      temperature: 0.0
+      max-tokens: 4096
+      base-url: ${OPENAI_BASE_URL:https://open.bigmodel.cn/api/paas/v4}
+  embedding:
+    enable: ollama
+    # Ollama配置（默认使用）
+    ollama:
+      base-url: http://localhost:11434
+      model-name: quentinz/bge-large-zh-v1.5:latest
+      timeout: 60s
