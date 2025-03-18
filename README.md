@@ -1,4 +1,4 @@
-# OpenManus - LangChain4j与Spring Boot集成示例
+# LangChain4j与Spring Boot集成示例
 
 这个项目展示了如何将LangChain4j与Spring Boot集成，创建一个功能丰富的AI应用程序，包括多种工具的集成和自动工具选择功能。
 
