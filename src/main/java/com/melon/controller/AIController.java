@@ -53,14 +53,12 @@ public class AIController {
         // 使用AI模型回答问题
         String answer = classifyToolType(input);
         switch (answer.toLowerCase()) {
-            case "github":
-                return streamingChatService.processGitHubRequest(input);
-            case "fetch":
-                return streamingChatService.processFetchRequest(input);
+            case "search":
+                return streamingChatService.processTavilyRequest(input);
             case "filesystem":
                 return streamingChatService.processFilesystemRequestStream(input);
             default:
-                // 默认使用Ollama模型直接回答
+                // 默认使用DeepSeek模型直接回答
                 return streamingChatService.processOtherRequest(input);
         }
     }
@@ -134,11 +132,9 @@ public class AIController {
 
             String classification = chatLanguageModel.chat(prompt).trim().toLowerCase();
 
-            if (classification.contains("github")) {
-                return "github";
-            } else if (classification.contains("fetch")) {
-                return "fetch";
-            } else if (classification.contains("filesystem")) {
+            if (classification.contains("search") || classification.contains("网络") || classification.contains("查询")) {
+                return "search";
+            } else if (classification.contains("filesystem") || classification.contains("文件")) {
                 return "filesystem";
             }
             return "other";

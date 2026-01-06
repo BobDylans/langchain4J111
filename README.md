@@ -5,8 +5,8 @@
 ## 功能特点
 
 - **多种AI工具集成**：
-  - GitHub工具：查询GitHub仓库信息、提交历史等
-  - 网页获取工具：获取网页内容并基于内容回答问题
+  - DeepSeek集成：使用DeepSeek API进行高效对话
+  - Tavily网络搜索：实时网络搜索功能，获取最新信息
   - Ollama集成：使用本地Ollama模型进行对话
 
 - **智能工具选择**：
@@ -23,6 +23,8 @@
 - **后端**：
   - Spring Boot 3.x
   - LangChain4j
+  - DeepSeek API集成
+  - Tavily MCP集成
   - Ollama集成
   - MCP (Model Context Protocol) 工具
 
@@ -38,6 +40,8 @@
 - JDK 17+
 - Maven 3.6+
 - Node.js和npm（用于MCP工具）
+- DeepSeek API密钥（用于DeepSeek模型）
+- Tavily API密钥（用于网络搜索）
 - Ollama（可选，用于本地模型）
 
 ### 环境变量设置
@@ -45,11 +49,34 @@
 在运行应用前，需要设置以下环境变量：
 
 ```bash
-# GitHub工具所需
-export GITHUB_TOKEN=your_github_personal_access_token
-
 # Ollama配置（可选）
 export OLLAMA_BASE_URL=http://localhost:11434
+```
+
+### DeepSeek配置
+
+在 `src/main/resources/application.yml` 中配置DeepSeek API密钥：
+
+```yaml
+langchain4j:
+  chat:
+    enable: deepseek
+    deepseek:
+      api-key: your-deepseek-api-key
+      model-name: deepseek-chat
+      temperature: 0.0
+      max-tokens: 4096
+      base-url: https://api.deepseek.com
+```
+
+### Tavily网络搜索配置
+
+在 `src/main/resources/application.yml` 中配置Tavily API密钥：
+
+```yaml
+mcp:
+  tavily:
+    api-key: your-tavily-api-key
 ```
 
 ### 安装MCP工具
@@ -58,11 +85,8 @@ export OLLAMA_BASE_URL=http://localhost:11434
 # 安装uvx工具
 npm install -g @modelcontextprotocol/uvx
 
-# 安装GitHub MCP服务器
-uvx install @modelcontextprotocol/server-github
-
-# 安装Fetch MCP服务器
-uvx install @modelcontextprotocol/server-fetch
+# 安装Tavily MCP服务器
+uvx install @modelcontextprotocol/server-tavily
 ```
 
 ### 构建和运行
@@ -85,62 +109,73 @@ java -jar target/langchain4j-springboot-0.0.1-SNAPSHOT.jar
 
 ### 主页
 
-访问 http://localhost:8080 进入主页，可以选择不同的工具或直接使用AI智能工具。
-
-### GitHub工具
-
-- 访问 http://localhost:8080/github
-- 输入关于GitHub仓库的问题，如"langchain4j项目最近的三个提交是什么？"
-- 系统将使用GitHub API获取信息并回答问题
-
-### 网页获取工具
-
-- 访问 http://localhost:8080/fetch
-- 输入URL和问题，如URL为"https://spring.io/blog"，问题为"Spring最新的特性是什么？"
-- 系统将获取网页内容并基于内容回答问题
+访问 http://localhost:8080 进入主页，可以使用AI智能工具。
 
 ### AI智能工具
 
 - 访问 http://localhost:8080/ai-tools
 - 输入问题，系统将自动选择合适的工具
-- 可以选择性地提供URL以获取特定网页的内容
 - 系统会显示使用了哪种工具来回答问题
+
+**工具选择逻辑**：
+- 如果问题涉及网络搜索、实时信息或新闻，系统会使用 **Tavily 网络搜索**
+- 其他问题则使用 **DeepSeek 模型**直接回答
 
 ## 配置
 
-主要配置文件位于 `src/main/resources/application.yml`：
+主要配置文件位于 `src/main/resources/application.yml`。项目支持多种AI模型配置：
+
+### DeepSeek配置（推荐）
 
 ```yaml
 langchain4j:
-  ollama:
-    chat-model:
-      base-url: http://localhost:11434
-      model-name: llama3
-      timeout: 60s
+  chat:
+    enable: deepseek
+    deepseek:
+      api-key: your-deepseek-api-key
+      model-name: deepseek-chat
+      temperature: 0.0
+      max-tokens: 4096
+      base-url: https://api.deepseek.com
+```
 
+### Tavily网络搜索配置
+
+```yaml
 mcp:
-  github:
-    token: ${GITHUB_TOKEN}
-    timeout: 120
-    debug: true
-  fetch:
-    timeout: 120
-    debug: true
+  tavily:
+    api-key: your-tavily-api-key
+```
+
+### Ollama配置
+
+```yaml
+langchain4j:
+  chat:
+    enable: ollama
+    ollama:
+      base-url: http://localhost:11434
+      model-name: qwen2.5:7b
+      temperature: 0.0
+      timeout: 60s
 ```
 
 ## 故障排除
 
-### GitHub工具问题
+### DeepSeek问题
 
-- 确保GitHub令牌有效且具有足够的权限
+- 确保DeepSeek API密钥有效且账户有足够的额度
 - 检查网络连接是否正常
-- 启用调试模式获取更详细的日志
+- 验证base-url是否正确（https://api.deepseek.com）
+- 查看日志中的详细错误信息
 
-### 网页获取工具问题
+### Tavily网络搜索问题
 
-- 确保已正确安装uvx和MCP服务器
-- 检查URL是否可访问
-- 某些网站可能有反爬虫措施，可能无法获取内容
+- 确保Tavily API密钥有效且账户有足够的配额
+- 检查网络连接是否正常
+- 确保已安装Node.js和npm（用于MCP服务器）
+- 安装Tavily MCP服务器：`npx -y @modelcontextprotocol/server-tavily`
+- 查看日志中的详细错误信息
 
 ### Ollama问题
 
@@ -166,5 +201,7 @@ mcp:
 
 - [LangChain4j](https://github.com/langchain4j/langchain4j) - Java的LangChain实现
 - [Spring Boot](https://spring.io/projects/spring-boot) - 简化Spring应用开发的框架
+- [DeepSeek](https://www.deepseek.com/) - 高效的AI模型API
+- [Tavily](https://tavily.com/) - 实时网络搜索API
 - [Ollama](https://ollama.ai/) - 本地运行大型语言模型的工具
 - [Model Context Protocol](https://github.com/modelcontextprotocol) - 连接AI模型与外部工具的协议 

@@ -26,14 +26,18 @@ logging:
 
 # MCP配置
 mcp:
-  # GitHub工具配置
-  github:
-    token: your-token
+  # Tavily网络搜索配置
+  tavily:
+    api-key: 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
   
-  # 网页获取工具配置
-  fetch:
-    timeout: 120
-    debug: true
+  # GitHub工具配置（已禁用）
+  # github:
+  #   token: your-github-token
+  
+  # 网页获取工具配置（已禁用）
+  # fetch:
+  #   timeout: 120
+  #   debug: true
   
   # 文件系统工具配置
   filesystem:
@@ -57,8 +61,8 @@ file:
 # LangChain4j配置
 langchain4j:
   chat:
-    enable: ollama
-    # Ollama配置（默认使用）
+    enable: deepseek
+    # Ollama配置
     ollama:
       base-url: http://localhost:11434
       model-name: qwen2.5:7b
@@ -66,11 +70,18 @@ langchain4j:
       timeout: 60s
     # 智普AI配置（保留但不生效）
     openai:
-      api-key: OPENAI_API_KEY
-      model-name: glm-4
+      api-key: sk-7e58aa4ac13d4de0975880f3224f8474
+      model-name: deepseek-chat
       temperature: 0.0
       max-tokens: 4096
       base-url: https://open.bigmodel.cn/api/paas/v4
+    # DeepSeek配置
+    deepseek:
+      api-key: sk-7e58aa4ac13d4de0975880f3224f8474
+      model-name: deepseek-chat
+      temperature: 0.0
+      max-tokens: 4096
+      base-url: https://api.deepseek.com
   embedding:
     enable: ollama
     # Ollama配置（默认使用）

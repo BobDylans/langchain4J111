@@ -2,9 +2,8 @@ package com.melon.service.impl;
 
 import com.melon.service.RagService;
 import com.melon.service.StreamingChatService;
-import com.melon.tool.FetchTool;
 import com.melon.tool.FilesystemTool;
-import com.melon.tool.GitHubTool;
+import com.melon.tool.TavilyTool;
 import dev.langchain4j.model.chat.ChatLanguageModel;
 import dev.langchain4j.model.chat.StreamingChatLanguageModel;
 import dev.langchain4j.model.chat.response.ChatResponse;
@@ -29,46 +28,14 @@ import static com.melon.prompt.Langchain4jPrompt.RAG_QUERY;
 @Slf4j
 @Service
 public class StreamingChatServiceImpl implements StreamingChatService {
-    private final GitHubTool gitHubTool;
-    private final FetchTool fetchTool;
+    private final TavilyTool tavilyTool;
     private final FilesystemTool filesystemTool;
     private final StreamingChatLanguageModel streamingChatLanguageModel;
     private final RagService ragService;
 
     @Override
-    public SseEmitter processGitHubRequest(String input) {
-        String result = gitHubTool.askGitHub(input);
-        // -1 表示不超时
-        SseEmitter emitter = new SseEmitter(-1L);
-        CompletableFuture<ChatResponse> futureResponse = new CompletableFuture<>();
-        streamingChatLanguageModel.chat(String.format(MCP_RESULT, input, result), new StreamingChatResponseHandler() {
-            @Override
-            public void onPartialResponse(String partialResponse) {
-                try {
-                    emitter.send(partialResponse);
-                } catch (Exception e) {
-                    emitter.completeWithError(e);
-                }
-            }
-
-            @Override
-            public void onCompleteResponse(ChatResponse completeResponse) {
-                futureResponse.complete(completeResponse);
-                emitter.complete();
-            }
-
-            @Override
-            public void onError(Throwable error) {
-                futureResponse.completeExceptionally(error);
-                emitter.completeWithError(error);
-            }
-        });
-        return emitter;
-    }
-
-    @Override
-    public SseEmitter processFetchRequest(String input) {
-        String result = fetchTool.fetchAndAnswer(input);
+    public SseEmitter processTavilyRequest(String input) {
+        String result = tavilyTool.searchWithTavily(input);
         // -1 表示不超时
         SseEmitter emitter = new SseEmitter(-1L);
         CompletableFuture<ChatResponse> futureResponse = new CompletableFuture<>();

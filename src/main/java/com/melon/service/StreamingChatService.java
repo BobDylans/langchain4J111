@@ -13,9 +13,7 @@ import java.util.List;
  */
 public interface StreamingChatService {
 
-    public SseEmitter processGitHubRequest(String input);
-
-    SseEmitter processFetchRequest(String input);
+    SseEmitter processTavilyRequest(String input);
 
     SseEmitter processFilesystemRequestStream(String input);
 
